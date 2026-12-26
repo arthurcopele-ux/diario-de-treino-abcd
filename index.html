@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Meu Diário de Treino | ABCD</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Treino ABCD">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink:#f5f5f2; --muted:#a6a6a6; --stroke:#383838;
+      --paper:#090909; --white:#151515;
+      --primary:#ffd21c; --primary-dark:#e4b600;
+      --shadow:0 18px 46px rgba(0,0,0,.38);
+    }
+    * { box-sizing:border-box; }
+    html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+    body { margin:0; background:radial-gradient(ellipse at 50% -15%, #272107 0%, #090909 40%) fixed; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif; line-height:1.5; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .wrap { max-width:1070px; margin:0 auto; padding:25px 20px 96px; }
+    .hero { position:relative; overflow:hidden; color:#fff; background:linear-gradient(125deg,#151515 0%,#1d1d1d 72%,#27210e 100%); border:1px solid #464020; border-radius:25px; padding:31px; display:grid; grid-template-columns:1fr auto; gap:20px; box-shadow:var(--shadow); }
+    .hero::after { content:""; pointer-events:none; position:absolute; width:220px; height:220px; right:-130px; bottom:-140px; border:24px solid rgba(255,210,28,.18); border-radius:50%; }
+    .hero::before { content:""; position:absolute; left:0; top:0; width:118px; height:4px; border-radius:0 0 12px 0; background:var(--primary); }
+    .eyebrow { font-size:11px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--primary); }
+    .hero h1 { font-size:clamp(28px,4.5vw,43px); line-height:1.08; margin:11px 0 12px; letter-spacing:-.045em; }
+    .hero p { margin:0; color:#c8c8c5; max-width:560px; font-size:14px; }
+    .hero-tag { position:relative; z-index:1; align-self:start; display:flex; align-items:center; gap:8px; font-size:12px; font-weight:750; white-space:nowrap; color:var(--primary); background:#ffd21c10; border:1px solid #ffd21c55; border-radius:50px; padding:11px 13px; }
+    .dot { background:var(--primary); width:8px; height:8px; border-radius:50%; display:inline-block; box-shadow:0 0 0 4px #ffd21c20; }
+    .toolbar { display:flex; align-items:end; gap:14px; justify-content:space-between; margin-top:22px; flex-wrap:wrap; }
+    .label { display:block; margin-bottom:7px; font-size:12px; font-weight:800; letter-spacing:.02em; color:#dededa; }
+    .date-input { border:1px solid #494949; border-radius:12px; background:#1a1a1a; padding:12px 14px; min-height:46px; min-width:186px; color:var(--ink); }
+    .hint { font-size:12px; color:var(--muted); margin:0; max-width:480px; }
+    .tabs { display:flex; overflow-x:auto; gap:8px; scrollbar-width:thin; padding:18px 0 12px; -webkit-overflow-scrolling:touch; }
+    /* JS disabled or blocked: a useful native anchor-navigation fallback stays available. */
+    html:not(.js-enabled) .layout { display:none; }
+    html:not(.js-enabled) { scroll-behavior:auto; }
+    .js-enabled .layout { display:grid; }
+    .fallback-panel { display:block; border-radius:18px; background:#151515; border:1px solid #3e361c; padding:18px; margin-top:8px; }
+    .js-enabled .fallback-panel { display:none; }
+    .fallback-panel h2 { font-size:18px; margin:0 0 8px; color:#ffd21c; }
+    .fallback-panel p { font-size:13px; color:#dedbd0; margin:0 0 12px; }
+    .fallback-panel .fallback-entry { display:none; padding:12px; margin:10px 0 0; background:#222; border-radius:12px; }
+    .fallback-panel .fallback-entry:target { display:block; scroll-margin-top:18px; }
+    .fallback-panel ol { padding-left:21px; margin:0; font-size:13px; }
+    .fallback-panel li { padding:3px 0; }
+    .fallback-panel .fallback-entry .fb-hint { font-size:12px; color:#bdbdbd; margin:8px 0 0; }
+    .tab { display:block; text-decoration:none; touch-action:manipulation; }
+    .tab:active { border-color:var(--primary); color:var(--primary); }
+    /* Visual feedback for native link navigation when JavaScript is unavailable. */
+    html:not(.js-enabled):has(#treino-A:target) .tab[data-tab="A"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+    html:not(.js-enabled):has(#treino-B:target) .tab[data-tab="B"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+    html:not(.js-enabled):has(#treino-C:target) .tab[data-tab="C"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+    html:not(.js-enabled):has(#treino-D:target) .tab[data-tab="D"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+    html:not(.js-enabled):has(#treino-Bike:target) .tab[data-tab="Bike"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+    html:not(.js-enabled):has(#treino-Medidas:target) .tab[data-tab="Medidas"] { background:var(--primary); color:#101010; border-color:var(--primary); }
+
+
+    .tab { appearance:none; flex:0 0 auto; border:1px solid #383838; border-radius:14px; background:#171717; color:#d4d4d4; min-width:78px; padding:12px 15px; text-align:center; font-size:13px; font-weight:850; transition:background .15s,color .15s,border-color .15s; }
+    .tab small { display:block; font-size:10px; font-weight:600; opacity:.85; margin-top:3px; }
+    .tab[aria-selected="true"] { background:var(--primary); color:#101010; border-color:var(--primary); box-shadow:0 2px 15px rgba(255,210,28,.18); }
+    .layout { display:grid; grid-template-columns:minmax(0,1.34fr) minmax(290px,.76fr); gap:18px; align-items:start; }
+    .sheet { border-radius:22px; background:var(--white); box-shadow:var(--shadow); border:1px solid #323232; padding:22px; min-width:0; }
+    .sheet h2 { margin:0; font-size:22px; letter-spacing:-.035em; color:#f8f8f4; }
+    .sheet-header { display:flex; gap:12px; justify-content:space-between; align-items:start; margin-bottom:18px; }
+    .subtitle { margin:5px 0 0; font-size:12px; color:var(--muted); }
+    .pill { padding:7px 11px; border-radius:99px; font-size:11px; font-weight:800; background:#3c3210; border:1px solid #5b4815; color:var(--primary); white-space:nowrap; }
+    .progress-rail { height:7px; border-radius:99px; background:#303030; overflow:hidden; margin:0 0 18px; }
+    .progress-fill { height:100%; width:0; background:linear-gradient(90deg,#e9b700,#ffe568); border-radius:99px; transition:width .3s; }
+    .exercise { border:1px solid #383838; border-radius:17px; background:#1e1e1e; padding:16px; margin:11px 0; }
+    .exercise-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:11px; }
+    .exercise h3 { margin:0; font-size:14px; line-height:1.38; color:#fff; }
+    .prescription { font-size:11px; font-weight:850; color:#111; background:var(--primary); border-radius:9px; white-space:nowrap; padding:5px 8px; }
+    .set-head { display:grid; grid-template-columns:43px 1fr 1fr; align-items:center; gap:7px; font-size:10px; font-weight:800; color:#bcbcbc; padding:0 0 5px; }
+    .set-row { display:grid; grid-template-columns:43px 1fr 1fr; align-items:center; gap:7px; margin:6px 0; }
+    .set-label { font-size:12px; font-weight:800; color:var(--primary); }
+    input[type="number"],input[type="text"],input[type="date"],input[type="time"],select,textarea { outline-offset:2px; }
+    .mini-input { border:1px solid #454545; background:#111; padding:11px 10px; width:100%; min-width:0; border-radius:10px; color:#fff; font-size:14px; }
+    .mini-input:focus,.field-input:focus,.date-input:focus,textarea:focus,.preview:focus { outline:2px solid var(--primary); border-color:var(--primary); }
+    .mini-input::placeholder,.field-input::placeholder { color:#898989; }
+    input:disabled { opacity:.45; }
+    .variant-box{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;margin:0 0 12px}.variant-photo{width:112px;height:84px;object-fit:cover;border-radius:12px;border:1px solid #454545;background:#111}.variant-label{font-size:11px;font-weight:800;color:#bcbcbc;display:block;margin-bottom:6px}.variant-select{width:100%;border:1px solid #454545;background:#111;color:#fff;border-radius:10px;padding:11px}.warmup-row{background:#2a2518;border:1px solid #4d4021;border-radius:10px;padding:4px 6px}.warmup-row .set-label{color:#ffe568}@media(max-width:520px){.variant-box{grid-template-columns:92px 1fr}.variant-photo{width:92px;height:76px}}
+    .text-add { border:0; background:none; color:var(--primary); font-size:12px; font-weight:800; margin-top:9px; padding:4px 0; }
+    .secondary-section { border-top:1px solid #353535; padding-top:17px; margin-top:18px; }
+    .field-label { display:block; color:#e1e1de; font-size:12px; font-weight:750; margin-bottom:6px; }
+    .field-input { border:1px solid #454545; border-radius:11px; background:#1b1b1b; padding:12px; width:100%; color:#fff; min-height:44px; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .form-field { min-width:0; }
+    .field-area { min-height:91px; resize:vertical; }
+    .side-heading { font-size:17px!important; }
+    .side-caption { font-size:12px; color:var(--muted); margin:6px 0 15px; }
+    .preview { width:100%; padding:14px; min-height:300px; border:1px solid #3c3c3c; border-radius:13px; color:#dedede; background:#101010; font-size:12px; line-height:1.6; resize:vertical; }
+    .actions { display:grid; gap:9px; margin-top:12px; }
+    .button { appearance:none; border-radius:12px; border:1px solid transparent; min-height:45px; padding:10px 12px; font-size:13px; font-weight:800; line-height:1.2; }
+    .button.primary { background:var(--primary); color:#131313; box-shadow:0 7px 22px rgba(255,210,28,.14); }
+    .button.primary:active { background:var(--primary-dark); }
+    .button.secondary { background:#3f3410; border-color:#8e7118; color:var(--primary); }
+    .button.plain { background:#242424; border-color:#454545; color:#f3f3ef; }
+    .button.danger { color:#ff8888; background:none; text-decoration:underline; font-size:12px; border:0; padding:3px; min-height:auto; }
+    .button:focus-visible,.tab:focus-visible,.text-add:focus-visible,.history-button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .info-box { padding:13px; background:#2a2518; border:1px solid #4d4021; color:#f0dba0; font-size:12px; border-radius:12px; margin-top:16px; line-height:1.55; }
+    .muted-small { font-size:11px; color:#aaa; margin-top:11px; }
+    .history-items { display:flex; gap:8px; flex-direction:column; }
+    .history-button { display:flex; justify-content:space-between; gap:12px; text-align:left; background:#202020; border:1px solid #3c3c3c; border-radius:11px; padding:11px 12px; color:#bdbdbd; font-size:12px; }
+    .history-button strong { color:var(--primary); }
+    .footer { text-align:center; font-size:11px; color:#969696; margin:20px 0 0; }
+    .toast { position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(140%); transition:transform .2s; border-radius:14px; padding:12px 18px; background:var(--primary); color:#101010; font-size:13px; font-weight:750; box-shadow:0 12px 30px #0008; z-index:100; max-width:90vw; text-align:center; }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+    @media (max-width:760px) { .wrap { padding:12px 12px 55px; } .hero { grid-template-columns:1fr; padding:24px 19px; border-radius:20px; gap:13px; } .hero-tag { justify-self:start; } .layout { grid-template-columns:1fr; } .sheet { padding:17px 14px; border-radius:17px; } .tabs { position:relative; margin-right:-12px; padding-right:12px; } .exercise { padding:13px; } .preview { min-height:230px; } .toolbar { align-items:start; } }
+    @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Registro de evolução</div>
+        <h1>Meu diário de treino</h1>
+        <p>Ficha ABCD, bicicleta e medidas corporais. Preencha no celular e leve o registro para o Notas do iPhone.</p>
+      </div>
+      <div class="hero-tag"><span class="dot"></span> Salvo no navegador*</div>
+    </header>
+    <div class="toolbar">
+      <div>
+        <label class="label" for="training-date">Data do registro</label>
+        <input type="date" id="training-date" class="date-input" aria-label="Data do treino">
+      </div>
+      <p class="hint">Escolha a letra e a data. Agora cada exercício tem opções de equipamento com foto, 1 série de aquecimento opcional e 3 séries principais.</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Seleção de treino">
+      <a href="#treino-A" role="tab" class="tab" data-tab="A" aria-selected="false">A<small>Peito</small></a>
+      <a href="#treino-B" role="tab" class="tab" data-tab="B" aria-selected="false">B<small>Ombro</small></a>
+      <a href="#treino-C" role="tab" class="tab" data-tab="C" aria-selected="false">C<small>Pernas</small></a>
+      <a href="#treino-D" role="tab" class="tab" data-tab="D" aria-selected="false">D<small>Costas</small></a>
+      <a href="#treino-Bike" role="tab" class="tab" data-tab="Bike" aria-selected="false">Bike<small>Cardio</small></a>
+      <a href="#treino-Medidas" role="tab" class="tab" data-tab="Medidas" aria-selected="false">Medidas<small>Corpo</small></a>
+    </nav>
+    <section class="fallback-panel" id="fallback-panel" aria-label="Consulta sem JavaScript">
+      <h2>Modo de consulta</h2>
+      <p>Os botões funcionam mesmo quando a pré-visualização do iPhone bloqueia o JavaScript. Toque em A, B, C, D, Bike ou Medidas para ver a ficha atual (a partir de 30/11/2026).</p>
+      <p><strong>Importante:</strong> neste modo não é possível salvar cargas ou exportar registros. Para preencher e copiar para o Notas, abra o HTML em uma página com JavaScript habilitado no Safari ou outro navegador. A pré-visualização do Arquivos/ChatGPT pode bloquear essas funções.</p>
+      <section class="fallback-entry" id="treino-A"><h2>Treino A — Peito + Tríceps</h2><ol>
+        <li>Supino reto com halteres — 3 × 10–12</li>
+        <li>Supino inclinado com halteres — 3 × 10–12</li>
+        <li>Crucifixo na máquina — 3 × 12</li>
+        <li>Tríceps na polia com corda — 3 × 12</li>
+        <li>Tríceps francês com halter — 3 × 10–12</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+      <section class="fallback-entry" id="treino-B"><h2>Treino B — Ombro + Abdômen</h2><ol>
+        <li>Desenvolvimento com halteres — 3 × 10–12</li>
+        <li>Elevação lateral — 3 × 12–15</li>
+        <li>Crucifixo inverso na máquina — 3 × 12</li>
+        <li>Abdominal na máquina — 3 × 15</li>
+        <li>Elevação de joelhos — 3 × 12</li>
+        <li>Prancha — 3 × 30 s</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+      <section class="fallback-entry" id="treino-C"><h2>Treino C — Pernas</h2><ol>
+        <li>Agachamento no Smith — 3 × 10–12</li>
+        <li>Leg press 45° — 3 × 12</li>
+        <li>Cadeira extensora — 3 × 12</li>
+        <li>Mesa flexora — 3 × 12</li>
+        <li>Cadeira flexora — 3 × 12</li>
+        <li>Panturrilha na máquina — 3 × 15</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+      <section class="fallback-entry" id="treino-D"><h2>Treino D — Costas + Bíceps</h2><ol>
+        <li>Puxada alta pela frente — 3 × 10–12</li>
+        <li>Remada baixa — 3 × 12</li>
+        <li>Remada articulada — 3 × 10–12</li>
+        <li>Pulldown com braços estendidos — 3 × 12</li>
+        <li>Rosca Scott — 3 × 10–12</li>
+        <li>Rosca alternada com halteres — 3 × 12</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+      <section class="fallback-entry" id="treino-Bike"><h2>Bicicleta — Cardio em casa</h2><ol>
+        <li>Duração — 15–25 min para começar</li>
+        <li>Intensidade — Leve a moderada</li>
+        <li>Distância e resistência — Registrar no painel completo</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+      <section class="fallback-entry" id="treino-Medidas"><h2>Medidas corporais</h2><ol>
+        <li>Peso e cintura — Registrar no painel completo</li>
+        <li>Abdômen, gordura e outras medidas — Registrar no painel completo</li>
+      </ol><p class="fb-hint">Para registrar e exportar dados, use a versão interativa no navegador. <a href="#tabs" style="color:#ffd21c">Voltar às opções</a></p></section>
+    </section>
+    <div class="layout">
+      <main class="sheet" id="main-panel" aria-live="off"></main>
+      <aside>
+        <section class="sheet">
+          <h2 class="side-heading">Pronto para o Notas</h2>
+          <p class="side-caption">A prévia abaixo é gerada automaticamente com as informações do dia selecionado.</p>
+          <label class="sr-only" for="preview">Prévia da nota</label>
+          <textarea id="preview" class="preview" readonly spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" id="share-button" class="button primary">Compartilhar no iPhone</button>
+            <button type="button" id="copy-button" class="button secondary">Copiar registro do dia</button>
+            <div class="split">
+              <button type="button" id="copy-all-button" class="button plain">Copiar tudo</button>
+              <button type="button" id="txt-button" class="button plain">Baixar TXT</button>
+            </div>
+          </div>
+          <div class="info-box">No iPhone, use <strong>Compartilhar no iPhone</strong> e escolha <strong>Notas</strong>, se aparecer entre as opções. Ou toque em <strong>Copiar registro do dia</strong>, abra o Notas e cole. Não existe envio automático do HTML para o iCloud Notes.</div>
+          <p class="muted-small">*Os registros são mantidos apenas neste navegador, quando ele permite armazenamento local. Para não perder dados, use também as opções de exportação e backup. Não há sincronização com a conta iCloud.</p>
+        </section>
+        <section class="sheet" style="margin-top:18px">
+          <h2 class="side-heading">Meus registros</h2>
+          <p class="side-caption">Toque em um registro para voltar a ele.</p>
+          <div class="history-items" id="history"></div>
+        </section>
+        <section class="sheet" style="margin-top:18px">
+          <h2 class="side-heading">Cópia de segurança</h2>
+          <p class="side-caption">Salve um arquivo com todos os dados para restaurar o histórico neste ou em outro navegador.</p>
+          <div class="split">
+            <button type="button" id="backup-button" class="button plain">Baixar backup</button>
+            <button type="button" id="import-button" class="button plain">Importar backup</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" class="sr-only">
+          <div style="margin-top:15px"><button type="button" id="clear-button" class="button danger">Limpar somente este registro</button></div>
+        </section>
+      </aside>
+    </div>
+    <p class="footer">Versão com variantes por equipamento, foto da opção selecionada, aquecimento opcional e 3 séries principais em todos os exercícios.</p>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'diario_treino_abcd_iphone_v1';
+  const PROGRAM = {
+    A: {name:'Peito + Tríceps', ex:[
+      ['supino-reto','Supino reto com halteres','10–12','kg'],
+      ['supino-inclinado','Supino inclinado com halteres','10–12','kg'],
+      ['crucifixo','Crucifixo na máquina','12','kg'],
+      ['triceps-corda','Tríceps na polia com corda','12','kg'],
+      ['triceps-frances','Tríceps francês com halter','10–12','kg']
+    ]},
+    B: {name:'Ombro + Abdômen', ex:[
+      ['desenvolvimento','Desenvolvimento com halteres','10–12','kg'],
+      ['elevacao-lateral','Elevação lateral','12–15','kg'],
+      ['crucifixo-inverso','Crucifixo inverso na máquina','12','kg'],
+      ['abdominal-maquina','Abdominal na máquina','15','kg'],
+      ['elevacao-joelhos','Elevação de joelhos','12','livre'],
+      ['prancha','Prancha','30 s','segundos']
+    ]},
+    C: {name:'Pernas', ex:[
+      ['agachamento-smith','Agachamento no Smith','10–12','kg'],
+      ['leg-press','Leg press 45°','12','kg'],
+      ['cadeira-extensora','Cadeira extensora','12','kg'],
+      ['mesa-flexora','Mesa flexora','12','kg'],
+      ['cadeira-flexora','Cadeira flexora','12','kg'],
+      ['panturrilha','Panturrilha na máquina','15','kg']
+    ]},
+    D: {name:'Costas + Bíceps', ex:[
+      ['puxada-alta','Puxada alta pela frente','10–12','kg'],
+      ['remada-baixa','Remada baixa','12','kg'],
+      ['remada-articulada','Remada articulada','10–12','kg'],
+      ['pulldown','Pulldown com braços estendidos','12','kg'],
+      ['rosca-scott','Rosca Scott','10–12','kg'],
+      ['rosca-alternada','Rosca alternada com halteres','12','kg']
+    ]}
+  };
+
+  const PHOTOS={
+    halteres:'https://fitnessvolt.com/wp-content/uploads/2023/06/bench-with-dumbbells-750x507.jpg',
+    barra:'https://blog.sporcard.com/wp-content/uploads/2019/11/bench-press-egzersizi.jpg',
+    maquinaPeito:'https://www.propertyfinder.ae/blog/wp-content/uploads/2024/08/0-23-1-800x534.jpg',
+    polia:'https://www.artfitness.co.uk/images/gym-confidence/lesson-3-cable-machine.webp',
+    smith:'https://img.joomcdn.net/5010818a631c26b8d5278a75ea9cc723a14a086a_original.jpeg',
+    legPress:'https://marathonhandbook.com/wp-content/uploads/Good-Leg-Press-Weight-9.jpg',
+    extensora:'https://www.thisiswhyimfit.com/wp-content/uploads/2023/12/man-doing-leg-extensions.jpg',
+    mesaFlexora:'https://www.thisiswhyimfit.com/wp-content/uploads/2019/10/Leg-Curl-Alternatives-Feature-768x576.jpg.webp',
+    cadeiraFlexora:'https://www.thelostgentleman.co.uk/wp-content/uploads/2026/07/seated_leg_curl_machine.png',
+    puxada:'https://boostgymservice.com/equipment/commercial/lat-pulldown.webp',
+    remada:'https://gritrox.com/wp-content/uploads/2026/10/Can-You-Train-for-HYROX-Without-a-Sled-2-1024x682.jpg',
+    scott:'https://cdn.yanrefitness.com/cdn-cgi/imagedelivery/m94-xP3Y6Xwv_FOE9Rj47w/www.yanrefitness.com/2026/10/Shoulder-and-Arms-Machine-Workout-4.jpg/w=768',
+    pecDeck:'https://cdn.yanrefitness.com/cdn-cgi/imagedelivery/m94-xP3Y6Xwv_FOE9Rj47w/www.yanrefitness.com/2026/10/How-to-Use-a-Pec-Deck-Machine-5.jpg/w=9999',
+    ombro:'https://www.wedlockcross.com/wp-content/uploads/2026/10/best-shoulder-exercises-1.jpg',
+    lateral:'https://www.thetrendspotter.net/wp-content/uploads/2022/06/How-to-do-Lateral-Raises-.jpg',
+    inverso:'https://media.gymingdaily.com/2026/04/reverse-pec-deck-fly-rear-delt-69f399bdd7cc9.webp',
+    abdomen:'https://cycloplescop.fr/wp-content/uploads/2026/09/2026-09-12_crunch-machine-person-v5-1024x683.png',
+    panturrilha:'https://ostad.life/blog/wp-content/uploads/2026/11/Standing-Calf-Raise-Machine.webp',
+    triceps:'https://localgymmarketing.com/wp-content/uploads/2023/09/man-working-out-in-gym-ZM6GXUD-1024x683.jpg',
+    rosca:'https://www.mensfitclub.com/wp-content/uploads/2023/05/best-free-weight-arm-exercises.jpg'
+  };
+  const V=(name,photo)=>({name,photo});
+  const VARIANTS={
+    'supino-reto':[V('Supino reto com halteres','halteres'),V('Supino reto com barra','barra'),V('Supino reto na máquina','maquinaPeito'),V('Supino reto no Smith','smith'),V('Supino reto na polia','polia')],
+    'supino-inclinado':[V('Supino inclinado com halteres','halteres'),V('Supino inclinado com barra','barra'),V('Supino inclinado na máquina','maquinaPeito'),V('Supino inclinado no Smith','smith'),V('Supino inclinado na polia','polia')],
+    'crucifixo':[V('Crucifixo na máquina (peck deck)','pecDeck'),V('Crucifixo com halteres','halteres'),V('Crucifixo na polia','polia'),V('Crossover na polia','polia')],
+    'triceps-corda':[V('Tríceps na polia com corda','triceps'),V('Tríceps na polia com barra reta','polia'),V('Tríceps na polia com barra V','polia'),V('Tríceps na máquina','triceps')],
+    'triceps-frances':[V('Tríceps francês com halter','halteres'),V('Tríceps francês com barra EZ','barra'),V('Tríceps francês na polia','polia'),V('Tríceps testa com barra EZ','barra')],
+    'desenvolvimento':[V('Desenvolvimento com halteres','ombro'),V('Desenvolvimento com barra','barra'),V('Desenvolvimento na máquina','ombro'),V('Desenvolvimento no Smith','smith')],
+    'elevacao-lateral':[V('Elevação lateral com halteres','lateral'),V('Elevação lateral na polia','polia'),V('Elevação lateral na máquina','lateral')],
+    'crucifixo-inverso':[V('Crucifixo inverso na máquina','inverso'),V('Crucifixo inverso com halteres','halteres'),V('Crucifixo inverso na polia','polia')],
+    'abdominal-maquina':[V('Abdominal na máquina','abdomen'),V('Abdominal na polia','polia'),V('Abdominal no solo','abdomen')],
+    'elevacao-joelhos':[V('Elevação de joelhos na paralela','abdomen'),V('Elevação de joelhos pendurado','abdomen'),V('Elevação de joelhos na cadeira romana','abdomen')],
+    'prancha':[V('Prancha no solo','abdomen'),V('Prancha com antebraços no banco','abdomen')],
+    'agachamento-smith':[V('Agachamento no Smith','smith'),V('Agachamento livre com barra','barra'),V('Agachamento hack','legPress'),V('Agachamento com halteres','halteres')],
+    'leg-press':[V('Leg press 45°','legPress'),V('Leg press horizontal','legPress'),V('Leg press vertical','legPress')],
+    'cadeira-extensora':[V('Cadeira extensora','extensora'),V('Extensão de pernas unilateral','extensora')],
+    'mesa-flexora':[V('Mesa flexora','mesaFlexora'),V('Flexora unilateral em pé','mesaFlexora'),V('Cadeira flexora','cadeiraFlexora')],
+    'cadeira-flexora':[V('Cadeira flexora','cadeiraFlexora'),V('Mesa flexora','mesaFlexora'),V('Flexora unilateral em pé','mesaFlexora')],
+    'panturrilha':[V('Panturrilha na máquina em pé','panturrilha'),V('Panturrilha sentado','panturrilha'),V('Panturrilha no leg press','legPress'),V('Panturrilha no Smith','smith')],
+    'puxada-alta':[V('Puxada alta pela frente','puxada'),V('Puxada alta com pegada neutra','puxada'),V('Puxada articulada','puxada'),V('Barra fixa assistida','puxada')],
+    'remada-baixa':[V('Remada baixa na polia','remada'),V('Remada articulada','remada'),V('Remada cavalinho','barra'),V('Remada com halteres no banco','halteres')],
+    'remada-articulada':[V('Remada articulada','remada'),V('Remada baixa na polia','remada'),V('Remada unilateral com halter','halteres'),V('Remada com barra','barra')],
+    'pulldown':[V('Pulldown com corda','polia'),V('Pulldown com barra reta','puxada'),V('Pullover na máquina','puxada'),V('Pullover com halter','halteres')],
+    'rosca-scott':[V('Rosca Scott na máquina','scott'),V('Rosca Scott com barra EZ no banco','scott'),V('Rosca Scott com halteres','rosca'),V('Rosca Scott na polia','polia')],
+    'rosca-alternada':[V('Rosca alternada com halteres','rosca'),V('Rosca direta com barra','barra'),V('Rosca na polia','polia'),V('Rosca martelo com halteres','rosca')]
+  };
+  const TYPES = ['A','B','C','D','Bike','Medidas'];
+  const PHASE_START = '2026-11-30';
+  const CORE_B = new Set(['abdominal-maquina','elevacao-joelhos','prancha']);
+  const defaultSetCount = () => 3;
+  const blankSets = n => Array.from({length:n},()=>({load:'',qty:''}));
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateLocal = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const dateBR = str => { const s = String(str || '').split('-'); return s.length===3 ? `${s[2]}/${s[1]}/${s[0]}` : str; };
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (v && typeof v === 'object' && v.days && typeof v.days === 'object' && !Array.isArray(v.days)) return v; } catch (e) {} return {days:{}}; };
+  let db = load();
+  let tab = 'C';
+  let activeDate = dateLocal(new Date());
+  const current = new Date();
+  // Na noite inicial, apresentar o treino C do dia seguinte, pois A já foi feito no domingo.
+  if (activeDate === '2026-11-15') { const tomorrow = new Date(current.getFullYear(),current.getMonth(),current.getDate()+1); activeDate = dateLocal(tomorrow); tab = 'C'; }
+  const save = () => { try { localStorage.setItem(STORAGE_KEY,JSON.stringify(db)); } catch(e) { toast('Armazenamento indisponível. Exporte uma cópia do registro.'); } };
+  const recordFor = (date,type,create=true) => {
+    if (!db.days[date]) { if (!create) return null; db.days[date] = {}; }
+    if (!db.days[date][type]) { if (!create) return null; db.days[date][type] = {}; }
+    return db.days[date][type];
+  };
+  const exData = (rec,exId,date=activeDate,type=tab) => {
+    if (!rec.ex) rec.ex = {};
+    if (!rec.ex[exId]) rec.ex[exId] = {sets:blankSets(defaultSetCount(date,type,exId))};
+    if (!Array.isArray(rec.ex[exId].sets)) rec.ex[exId].sets = blankSets(3);
+    while(rec.ex[exId].sets.length<3) rec.ex[exId].sets.push({load:'',qty:''});
+    rec.ex[exId].sets=rec.ex[exId].sets.slice(0,3);
+    if(!rec.ex[exId].warmup) rec.ex[exId].warmup={load:'',qty:''};
+    const vars=VARIANTS[exId]||[]; if(!vars.some(v=>v.name===rec.ex[exId].variant)) rec.ex[exId].variant=vars[0]?vars[0].name:'';
+    return rec.ex[exId];
+  };
+  const valueOf = (s) => String(s == null ? '' : s).trim();
+  const valOrLine = s => valueOf(s) || '___';
+  let toastTimeout;
+  function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimeout); toastTimeout=setTimeout(()=>el.classList.remove('show'),3200); }
+  function setTab(next){
+    if (!TYPES.includes(next)) return;
+    tab=next;
+    for (const btn of document.querySelectorAll('.tab')) {
+      btn.setAttribute('aria-selected', String(btn.dataset.tab===tab));
+    }
+    render();
+  }
+  function sectionHead(title,subtitle,pill){ return `<div class="sheet-header"><div><h2>${escapeHTML(title)}</h2><p class="subtitle">${escapeHTML(subtitle)}</p></div>${pill?`<span class="pill">${escapeHTML(pill)}</span>`:''}</div>`; }
+  function field(label,id,val,kind='text',placeholder='',extra=''){
+    return `<div class="form-field"><label class="field-label" for="${escapeHTML(id)}">${escapeHTML(label)}</label><input class="field-input" id="${escapeHTML(id)}" data-kind="field" data-field="${escapeHTML(id)}" type="${kind}" ${kind==='number'?'step="any" min="0" inputmode="decimal"':''} value="${escapeHTML(val)}" placeholder="${escapeHTML(placeholder)}" ${extra}></div>`;
+  }
+  function renderWorkout(){
+    const rec=recordFor(activeDate,tab);
+    const plan=PROGRAM[tab];
+    let cards='';
+    for (const [id,name,goal,unit] of plan.ex){
+      const entry=exData(rec,id);
+      const heading=unit==='segundos'?'Tempo (s)': 'Repetições';
+      const loadHead=unit==='kg' ? 'Carga (kg)' : 'Carga (opcional)';
+      let rows='';
+      for(let i=0;i<entry.sets.length;i++){
+        const set=entry.sets[i]||{load:'',qty:''};
+        rows+=`<div class="set-row"><span class="set-label">S${i+1}</span><input type="number" step="any" min="0" inputmode="decimal" class="mini-input" aria-label="${escapeHTML(name)}, série ${i+1}, carga em quilos" data-kind="set" data-ex="${id}" data-idx="${i}" data-prop="load" placeholder="kg" value="${escapeHTML(set.load)}" ${unit!=='kg'?'disabled':''}><input type="number" step="any" min="0" inputmode="numeric" class="mini-input" aria-label="${escapeHTML(name)}, série ${i+1}, ${escapeHTML(heading)}" data-kind="set" data-ex="${id}" data-idx="${i}" data-prop="qty" placeholder="${unit==='segundos'?'seg':'reps'}" value="${escapeHTML(set.qty)}"></div>`;
+      }
+      const vars=VARIANTS[id]||[{name,photo:'halteres'}]; const selected=vars.find(v=>v.name===entry.variant)||vars[0];
+      const options=vars.map(v=>`<option value="${escapeHTML(v.name)}" ${v.name===selected.name?'selected':''}>${escapeHTML(v.name)}</option>`).join('');
+      const warm=entry.warmup||{load:'',qty:''};
+      const warmRow=`<div class="set-row warmup-row"><span class="set-label">AQ</span><input type="number" step="any" min="0" inputmode="decimal" class="mini-input" aria-label="Aquecimento, carga" data-kind="warmup" data-ex="${id}" data-prop="load" placeholder="kg" value="${escapeHTML(warm.load)}" ${unit!=='kg'?'disabled':''}><input type="number" step="any" min="0" inputmode="numeric" class="mini-input" aria-label="Aquecimento, repetições" data-kind="warmup" data-ex="${id}" data-prop="qty" placeholder="${unit==='segundos'?'seg':'reps'}" value="${escapeHTML(warm.qty)}"></div>`;
+      cards+=`<div class="exercise"><div class="exercise-top"><h3>${escapeHTML(name)}</h3><span class="prescription">AQ + 3 × ${escapeHTML(goal)}</span></div><div class="variant-box"><img class="variant-photo" src="${PHOTOS[selected.photo]}" alt="Foto de ${escapeHTML(selected.name)}" loading="lazy" onerror="this.style.display='none'"><div><label class="variant-label" for="variant-${id}">Equipamento / variação de hoje</label><select class="variant-select" id="variant-${id}" data-kind="variant" data-ex="${id}">${options}</select></div></div><div class="set-head"><span>Série</span><span>${escapeHTML(loadHead)}</span><span>${escapeHTML(heading)}</span></div>${warmRow}${rows}</div>`;
+    }
+    $('main-panel').innerHTML = sectionHead(`Treino ${tab} — ${plan.name}`,'Registre a carga real utilizada em cada série.',activeDate>=PHASE_START?'AQ + 3 séries':'AQ + 3 séries') +
+      '<div class="progress-rail"><div id="progress-fill" class="progress-fill"></div></div>' + cards +
+      `<div class="secondary-section"><div class="fields">${field('Horário do treino','horario',rec.horario||'','time')}${field('Como foi o treino?','sensacao',rec.sensacao||'','text','Ex.: leve, bom, cansado')}</div><div style="margin-top:13px"><label class="field-label" for="observacoes">Observações</label><textarea class="field-input field-area" id="observacoes" data-kind="field" data-field="observacoes" placeholder="Técnica, dores, dificuldade, progresso...">${escapeHTML(rec.observacoes||'')}</textarea></div></div>`;
+    updateProgress();
+  }
+  function renderBike(){
+    const r=recordFor(activeDate,tab);
+    $('main-panel').innerHTML=sectionHead('Bicicleta — cardio em casa','Registre suas sessões sem precisar de aplicativo extra.','15–25 min')+
+      `<div class="fields">${field('Duração (min)','duracao',r.duracao||'','number','Ex.: 20')}${field('Distância (km), se souber','distancia',r.distancia||'','number','Ex.: 6,5')}${field('Resistência / nível','resistencia',r.resistencia||'','text','Ex.: 4 de 10')}<div class="form-field"><label class="field-label" for="intensidade">Intensidade</label><select class="field-input" id="intensidade" data-kind="field" data-field="intensidade">${['','Leve','Moderada','Forte'].map(v=>`<option value="${v}" ${r.intensidade===v?'selected':''}>${v||'Selecione'}</option>`).join('')}</select></div>${field('Horário','horario',r.horario||'','time')}${field('Percepção de esforço (0–10)','esforco',r.esforco||'','number','Ex.: 5')}</div><div class="secondary-section"><label class="field-label" for="observacoes">Observações</label><textarea class="field-input field-area" id="observacoes" data-kind="field" data-field="observacoes" placeholder="Respiração, disposição, dificuldade...">${escapeHTML(r.observacoes||'')}</textarea></div><div class="info-box">Na intensidade moderada, você respira mais rápido, mas ainda consegue conversar. Comece com 15–20 minutos e aumente gradualmente se estiver recuperando bem.</div>`;
+  }
+  function renderMedidas(){
+    const r=recordFor(activeDate,tab);
+    $('main-panel').innerHTML=sectionHead('Minhas medidas corporais','Registre medidas novas sem misturá-las com as avaliações antigas.','Acompanhar')+
+      `<div class="fields">${field('Peso (kg)','peso',r.peso||'','number','Ex.: 79,5')}${field('Cintura (cm)','cintura',r.cintura||'','number','Ex.: 83')}${field('Abdômen (cm)','abdomen',r.abdomen||'','number','Ex.: 85')}${field('Gordura corporal (%)','gordura',r.gordura||'','number','Se foi avaliada')}${field('Braço direito (cm)','braco',r.braco||'','number','Opcional')}${field('Coxa direita (cm)','coxa',r.coxa||'','number','Opcional')}</div><div class="secondary-section"><label class="field-label" for="observacoes">Como e quando mediu?</label><textarea class="field-input field-area" id="observacoes" data-kind="field" data-field="observacoes" placeholder="Ex.: em jejum, mesmo avaliador, dobras cutâneas...">${escapeHTML(r.observacoes||'')}</textarea></div><div class="info-box">Última avaliação fornecida: <strong>16/10/2026</strong>, 80,5 kg, 16,1% de gordura e cintura de 83 cm. Peso declarado posteriormente: 79,5 kg (novembro). Esses números são referências antigas, não novas medições.</div>`;
+  }
+  function updateProgress(){
+    if(!PROGRAM[tab]) return;
+    const rec=recordFor(activeDate,tab);
+    let total=0,done=0;
+    for(const [id] of PROGRAM[tab].ex){ for(const item of exData(rec,id).sets){ total++; if(valueOf(item.qty)) done++; } }
+    const bar=$('progress-fill'); if(bar) bar.style.width=`${total?done/total*100:0}%`;
+    const info=document.querySelector('.pill'); if(info) info.textContent=`${done}/${total} séries`;
+  }
+  function render(){
+    if(PROGRAM[tab]) renderWorkout();
+    else if(tab==='Bike') renderBike();
+    else renderMedidas();
+    updatePreview(); renderHistory();
+  }
+  function makeNote(date,type){
+    const rec=recordFor(date,type,false)||{};
+    const lines=[`DIÁRIO DE TREINO — ${dateBR(date)}`];
+    if(PROGRAM[type]){
+      const plan=PROGRAM[type];
+      lines.push(`TREINO ${type} — ${plan.name.toUpperCase()}`, '');
+      plan.ex.forEach(([id,name,goal,unit],idx)=>{
+        const entry=(rec.ex&&rec.ex[id])||{sets:blankSets(defaultSetCount(date,type,id))};
+        const sets=Array.isArray(entry.sets)?entry.sets:blankSets(defaultSetCount(date,type,id));
+        lines.push(`${idx+1}. ${entry.variant||name} | AQ + ${sets.length} x ${goal}`);
+        const warm=entry.warmup||{load:'',qty:''};
+        if(valueOf(warm.load)||valueOf(warm.qty)) lines.push(unit==='kg'?`   AQ: ${valOrLine(warm.load)} kg | ${valOrLine(warm.qty)} repetições`:`   AQ: ${valOrLine(warm.qty)} ${unit==='segundos'?'segundos':'repetições'}`);
+        sets.forEach((set,i)=>{
+          if(unit==='kg') lines.push(`   S${i+1}: ${valOrLine(set.load)} kg | ${valOrLine(set.qty)} repetições`);
+          else if(unit==='segundos') lines.push(`   S${i+1}: ${valOrLine(set.qty)} segundos`);
+          else lines.push(`   S${i+1}: ${valOrLine(set.qty)} repetições`);
+        });
+      });
+      lines.push('',`Horário: ${rec.horario||'___'}`,`Sensação: ${rec.sensacao||'___'}`,`Observações: ${rec.observacoes||'___'}`);
+    } else if(type==='Bike'){
+      lines.push('BICICLETA — CARDIO', '',`Duração: ${valOrLine(rec.duracao)} minutos`,`Distância: ${valOrLine(rec.distancia)} km`,`Resistência: ${valOrLine(rec.resistencia)}`,`Intensidade: ${valOrLine(rec.intensidade)}`,`Horário: ${valOrLine(rec.horario)}`,`Esforço: ${valOrLine(rec.esforco)} / 10`,`Observações: ${valOrLine(rec.observacoes)}`);
+    } else if(type==='Medidas'){
+      lines.push('MEDIDAS CORPORAIS', '',`Peso: ${valOrLine(rec.peso)} kg`,`Cintura: ${valOrLine(rec.cintura)} cm`,`Abdômen: ${valOrLine(rec.abdomen)} cm`,`Gordura corporal: ${valOrLine(rec.gordura)} %`,`Braço direito: ${valOrLine(rec.braco)} cm`,`Coxa direita: ${valOrLine(rec.coxa)} cm`,`Observações: ${valOrLine(rec.observacoes)}`);
+    }
+    return lines.join('\n');
+  }
+  function hasData(rec,type){
+    if(!rec||typeof rec!=='object')return false;
+    if(type in PROGRAM){
+      if(valueOf(rec.observacoes)||valueOf(rec.horario)||valueOf(rec.sensacao)) return true;
+      return Object.values(rec.ex||{}).some(e=>(Array.isArray(e.sets)&&e.sets.some(s=>valueOf(s.load)||valueOf(s.qty)))||(e.warmup&&(valueOf(e.warmup.load)||valueOf(e.warmup.qty))));
+    }
+    return Object.keys(rec).some(key=>typeof rec[key]==='string'&&valueOf(rec[key]));
+  }
+  function entries(){
+    const result=[];
+    for(const date of Object.keys(db.days||{})){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!db.days[date]||typeof db.days[date]!=='object')continue;
+      for(const t of TYPES)if(hasData(db.days[date][t],t))result.push({date,type:t});
+    }
+    result.sort((a,b)=>b.date.localeCompare(a.date)||TYPES.indexOf(a.type)-TYPES.indexOf(b.type));
+    return result;
+  }
+  function allText(){
+    const all=entries();
+    if(!all.length)return makeNote(activeDate,tab);
+    return `MEU HISTÓRICO DE TREINOS\n${all.length} registros\n\n`+all.map(x=>makeNote(x.date,x.type)).join('\n\n'+'─'.repeat(24)+'\n\n');
+  }
+  function updatePreview(){ $('preview').value=makeNote(activeDate,tab); }
+  function renderHistory(){
+    const all=entries().slice(0,12);
+    $('history').innerHTML=all.length ? all.map(x=>`<button type="button" class="history-button" data-history-date="${x.date}" data-history-tab="${x.type}"><strong>${escapeHTML(x.type==='Bike'?'Bicicleta':x.type==='Medidas'?'Medidas':`Treino ${x.type}`)}</strong><span>${dateBR(x.date)}</span></button>`).join('') : '<p class="muted-small">Nenhuma série ou medida preenchida ainda.</p>';
+  }
+  function onPanelInput(event){
+    const el=event.target; const kind=el.dataset.kind;
+    if(!kind)return;
+    const rec=recordFor(activeDate,tab);
+    if(kind==='variant'){ exData(rec,el.dataset.ex).variant=el.value; save(); render(); return; }
+    if(kind==='warmup'){ const en=exData(rec,el.dataset.ex); if(['load','qty'].includes(el.dataset.prop)) en.warmup[el.dataset.prop]=el.value; }
+    else if(kind==='set'){
+      const en=exData(rec,el.dataset.ex); const idx=Number(el.dataset.idx);
+      if(en.sets[idx] && ['load','qty'].includes(el.dataset.prop)) en.sets[idx][el.dataset.prop]=el.value;
+    }else if(kind==='field'){
+      const name=el.dataset.field; if(name) rec[name]=el.value;
+    }
+    save(); updatePreview(); updateProgress(); renderHistory();
+  }
+  async function copy(str){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(str); toast('Copiado! Abra o Notas e cole.'); return; }
+    }catch(e){}
+    const ta=document.createElement('textarea'); ta.value=str; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;opacity:0;left:0;top:0;'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length);
+    let ok=false; try { ok=document.execCommand('copy'); } catch(e){}
+    ta.remove();
+    if(ok){toast('Copiado! Abra o Notas e cole.');return;}
+    const preview=$('preview');preview.value=str;preview.focus();preview.select();toast('Selecione e copie o texto da prévia.');
+  }
+  function download(filename,text,mime='text/plain;charset=utf-8'){
+    const file=new Blob([text],{type:mime});const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }
+  $('training-date').value=activeDate;
+  $('tabs').addEventListener('click', event => {
+    const link = event.target.closest('a[data-tab]');
+    if (!link) return;
+    event.preventDefault();
+    setTab(link.dataset.tab);
+  });
+  $('training-date').addEventListener('change',e=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){e.target.value=activeDate;return;}activeDate=e.target.value;render(); });
+  $('main-panel').addEventListener('input',onPanelInput);
+  $('main-panel').addEventListener('change',onPanelInput);
+  $('main-panel').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-action="sets"]');if(!btn || !PROGRAM[tab])return;
+    const rec=recordFor(activeDate,tab);const en=exData(rec,btn.dataset.ex);
+    if(en.sets.length<3)en.sets.push({load:'',qty:''});else en.sets=en.sets.slice(0,2);
+    save();render();
+  });
+  $('history').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-history-date]');if(!btn)return;
+    activeDate=btn.dataset.historyDate;$('training-date').value=activeDate;setTab(btn.dataset.historyTab);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('copy-button').addEventListener('click',()=>copy(makeNote(activeDate,tab)));
+  $('copy-all-button').addEventListener('click',()=>copy(allText()));
+  $('txt-button').addEventListener('click',()=>{download('diario-treino-abcd.txt',allText());toast('Arquivo TXT preparado para salvar.');});
+  $('share-button').addEventListener('click',async()=>{
+    const body=makeNote(activeDate,tab);
+    if(navigator.share){
+      try {await navigator.share({title:`Treino ${tab} - ${dateBR(activeDate)}`,text:body}); return;}catch(e){if(e.name==='AbortError')return;}
+    }
+    await copy(body);
+  });
+  $('backup-button').addEventListener('click',()=>{download('backup-diario-treino.json',JSON.stringify({app:'diario_treino_abcd_iphone_v1',days:db.days},null,2),'application/json');toast('Backup preparado para salvar.');});
+  $('import-button').addEventListener('click',()=>$('import-file').click());
+  $('import-file').addEventListener('change',async(e)=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());if(!d||d.app!=='diario_treino_abcd_iphone_v1'||!d.days||typeof d.days!=='object'||Array.isArray(d.days))throw new Error('invalid');
+      if(!window.confirm('Importar este backup vai substituir todos os registros salvos neste navegador. Continuar?'))return;
+      db={days:d.days};save();render();toast('Backup importado.');
+    }catch(err){toast('Arquivo de backup inválido.');}finally{e.target.value='';}
+  });
+  $('clear-button').addEventListener('click',()=>{
+    if(!window.confirm(`Limpar o registro ${tab} de ${dateBR(activeDate)}? Essa ação não pode ser desfeita sem um backup.`))return;
+    if(db.days[activeDate])delete db.days[activeDate][tab];save();render();toast('Registro selecionado limpo.');
+  });
+  setTab(tab);
+  document.documentElement.classList.add('js-enabled');
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
